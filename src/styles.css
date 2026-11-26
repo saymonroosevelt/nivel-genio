@@ -220,7 +220,7 @@ button.card:active { transform: rotate(var(--tilt)) translateY(2px) scale(0.97);
 .pack-price { font-size: 22px; font-weight: 700; margin: 6px 0 10px; }
 .pack .btn { width: 100%; font-size: 16px; padding: 8px; }
 
-.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 12px; z-index: 30; animation: up 0.25s both; }
+.toast { position: fixed; left: 50%; top: calc(14px + env(safe-area-inset-top)); transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 12px; z-index: 30; animation: up 0.25s both; }
 
 .card-in { animation: deal 0.45s cubic-bezier(0.2, 1.2, 0.5, 1) backwards; animation-delay: calc(var(--i, 0) * 80ms); }
 
@@ -317,3 +317,18 @@ button.card:active { transform: rotate(var(--tilt)) translateY(2px) scale(0.97);
   35% { opacity: 1; transform: translate(calc(var(--x) * 0.6), -38vh) rotate(calc(var(--r) * 0.5)); }
   100% { opacity: 0; transform: translate(var(--x), 30vh) rotate(var(--r)); }
 }
+
+/* ── Loja / Pix ── */
+.chip-btn { cursor: pointer; font: inherit; font-weight: 700; font-size: 17px; }
+.input, .restore input { width: 100%; font: inherit; font-size: 18px; padding: 10px 12px; border: 2.5px solid var(--ink); border-radius: 12px; background: #fff; }
+.err { color: var(--red); font-weight: 700; margin: 8px 0; }
+.link { background: none; border: 0; padding: 4px 0; color: var(--blue); text-decoration: underline; cursor: pointer; font-size: 15px; }
+.restore .row { display: flex; gap: 8px; }
+.restore code { background: #fff; border: 1px dashed var(--muted); padding: 1px 4px; border-radius: 4px; word-break: break-all; cursor: copy; font-size: 12px; }
+.pix { text-align: center; }
+.qr { width: min(240px, 70vw); aspect-ratio: 1; image-rendering: pixelated; border: 2.5px solid var(--ink); border-radius: 12px; background: #fff; padding: 8px; margin: 6px auto 12px; display: block; }
+.wide { width: 100%; }
+.waiting { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 14px 0 4px; font-weight: 700; }
+.spinner { width: 16px; height: 16px; border: 3px solid rgba(31, 42, 68, 0.2); border-top-color: var(--blue); border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.sheet { max-height: 92dvh; overflow-y: auto; }

@@ -18,7 +18,14 @@ export interface State {
   dailyHints: number;
   hintDay: string;
   freeUsed: number;
-  paidHints: number;
+  /** Dicas compradas (espelho do servidor) */
+  purchased: number;
+  /** Dicas pagas usadas já registradas no servidor */
+  spent: number;
+  /** Dicas pagas usadas ainda não enviadas ao servidor */
+  pendingSpend: number;
+  uid: string;
+  email: string;
   solved: number;
   firstTry: number;
   progress: Record<string, Progress>;
@@ -40,6 +47,14 @@ const yesterday = () => {
   return dayKey(d);
 };
 
+function newUid(): string {
+  try {
+    return crypto.randomUUID();
+  } catch {
+    return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+  }
+}
+
 const initial = (): State => ({
   level: 1,
   streak: 0,
@@ -50,7 +65,11 @@ const initial = (): State => ({
   dailyHints: 0,
   hintDay: today(),
   freeUsed: 0,
-  paidHints: 0,
+  purchased: 0,
+  spent: 0,
+  pendingSpend: 0,
+  uid: newUid(),
+  email: '',
   solved: 0,
   firstTry: 0,
   progress: {},
@@ -110,6 +129,8 @@ window.addEventListener('storage', (e) => {
 
 export const freeLeft = (s: State) => (s.hintDay === today() ? Math.max(0, FREE_HINTS_PER_DAY - s.freeUsed) : FREE_HINTS_PER_DAY);
 
+export const paidLeft = (s: State) => Math.max(0, s.purchased - s.spent - s.pendingSpend);
+
 /** Gasta uma dica (grátis primeiro, depois saldo). false = sem dicas. */
 export function consumeHint(): boolean {
   const s = state;
@@ -118,8 +139,9 @@ export function consumeHint(): boolean {
     update(() => ({ hintDay: today(), freeUsed: used + 1 }));
     return true;
   }
-  if (s.paidHints > 0) {
-    update(() => ({ paidHints: s.paidHints - 1 }));
+  if (paidLeft(s) > 0) {
+    update(() => ({ pendingSpend: s.pendingSpend + 1 }));
+    void syncBalance();
     return true;
   }
   return false;
@@ -220,3 +242,66 @@ export const nextTitle = (level: number) => TITLES.find(([l]) => l > level);
 
 /** Nível da corrida: começa no 2 e sobe rápido. */
 export const runLevel = (step: number) => 2 + Math.floor(step * 1.6);
+
+/* ── Saldo de dicas pagas (servidor) ── */
+
+let syncing: Promise<void> | null = null;
+
+/** Envia dicas usadas pendentes e atualiza o saldo. Falha em silêncio (offline). */
+export function syncBalance(): Promise<void> {
+  if (syncing) return syncing;
+  syncing = (async () => {
+    try {
+      const s = state;
+      let r: Response;
+      if (s.pendingSpend > 0) {
+        const n = s.pendingSpend;
+        r = await fetch('/api/balance', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ uid: s.uid, spend: n })
+        });
+        if (r.ok) update((cur) => ({ pendingSpend: Math.max(0, cur.pendingSpend - n) }));
+      } else {
+        r = await fetch(`/api/balance?uid=${encodeURIComponent(s.uid)}`, { cache: 'no-store' });
+      }
+      if (r.ok) {
+        const b = (await r.json()) as { purchased: number; spent: number };
+        update(() => ({ purchased: b.purchased, spent: b.spent }));
+      }
+    } catch {
+      /* offline */
+    } finally {
+      syncing = null;
+    }
+  })();
+  return syncing;
+}
+
+export function applyBalance(b: { purchased: number; spent: number }) {
+  update(() => ({ purchased: b.purchased, spent: b.spent }));
+}
+
+/** Restaura compras de outro aparelho usando o código de recuperação. */
+export async function restoreUid(code: string): Promise<boolean> {
+  const uid = code.trim().toLowerCase();
+  if (!/^[a-z0-9-]{16,64}$/.test(uid)) return false;
+  try {
+    const r = await fetch(`/api/balance?uid=${encodeURIComponent(uid)}`, { cache: 'no-store' });
+    if (!r.ok) return false;
+    const b = (await r.json()) as { purchased: number; spent: number };
+    if (!b.purchased) return false;
+    update(() => ({ uid, purchased: b.purchased, spent: b.spent, pendingSpend: 0 }));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+if (typeof window !== 'undefined') {
+  // Migração: quem tinha saldo local antigo não perde nada (era sempre 0).
+  if (!state.uid) update(() => ({ uid: newUid() }));
+  window.addEventListener('online', () => void syncBalance());
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && void syncBalance());
+  void syncBalance();
+}

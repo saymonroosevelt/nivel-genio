@@ -16,6 +16,7 @@ import {
   msToMidnight,
   nextTitle,
   notaDeLogica,
+  paidLeft,
   runLevel,
   setProgress,
   titleFor,
@@ -182,6 +183,9 @@ export function Game({ initial }: { initial: Mode }) {
           <span className="chip" title="Dias seguidos">
             🔥 {streak}
           </span>
+          <button className="chip chip-btn" title="Dicas" onClick={() => setShop(true)}>
+            💡 {free + paidLeft(s)}
+          </button>
           <span className="chip" title="Nota de lógica">
             ✎ {nota}
           </span>
@@ -302,7 +306,7 @@ export function Game({ initial }: { initial: Mode }) {
                   💡 {prog.hints >= 3 ? 'Sem mais dicas' : `Dica ${prog.hints + 1} de 3`}
                 </button>
                 <span className="tiny muted">
-                  {free > 0 ? `${free} grátis hoje` : s.paidHints > 0 ? `${s.paidHints} no saldo` : 'grátis voltam à meia-noite'}
+                  {free > 0 ? `${free} grátis hoje` : paidLeft(s) > 0 ? `${paidLeft(s)} no saldo` : 'grátis voltam à meia-noite'}
                 </span>
               </div>
             )}
@@ -385,7 +389,17 @@ export function Game({ initial }: { initial: Mode }) {
       )}
 
       {boom > 0 && <Confetti key={boom} />}
-      {shop && <Shop onClose={() => setShop(false)} outOfFree={free === 0} />}
+      {shop && (
+        <Shop
+          onClose={() => setShop(false)}
+          outOfFree={free === 0}
+          onBought={(qty) => {
+            setBoom((b) => b + 1);
+            setToast(`+${qty} dicas! Bom jogo 🧠`);
+            track('compra', { qty });
+          }}
+        />
+      )}
       {toast && <div className="toast">{toast}</div>}
     </div>
   );

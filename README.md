@@ -28,3 +28,16 @@ O `vercel.json` já faz as rotas `/clip/:seed`, `/p/:seed` e `/dia` funcionarem.
 
 `puzzle_resolvido`, `corrida_fim`, `dica`, `loja_aberta`, `compartilhar`.
 (Eventos personalizados exigem plano pago na Vercel; visitas são grátis.)
+
+## Loja (Pix Mercado Pago)
+
+Funções em `api/` (Vercel): `pix` cria o Pix, `webhook` recebe a confirmação do Mercado Pago,
+`payment` consulta o status, `balance` guarda o saldo de dicas por jogador (ID anônimo).
+
+Variáveis na Vercel (Settings → Environment Variables):
+
+- `MP_ACCESS_TOKEN` — Access Token de **produção** do Mercado Pago
+- Upstash Redis (Storage → Marketplace → Upstash → Connect) cria sozinho
+  `KV_REST_API_URL` / `KV_REST_API_TOKEN` (ou `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`)
+
+Depois de mudar variáveis, faça **Redeploy**.
