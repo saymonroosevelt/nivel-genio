@@ -26,6 +26,7 @@ import {
 } from '../lib/store';
 import { shareResult, type ShareInfo } from '../lib/shareCard';
 import { track } from '../lib/analytics';
+import { legalReady } from '../lib/legal';
 
 export type Mode =
   | { kind: 'nivel' }
@@ -317,6 +318,12 @@ export function Game({ initial }: { initial: Mode }) {
           </>
         )}
       </main>
+
+      {legalReady && (
+        <footer className="foot tiny muted">
+          <a href="/privacidade">Privacidade</a> · <a href="/termos">Termos</a>
+        </footer>
+      )}
 
       {done && (
         <div className="result card-in" role="status">

@@ -43,6 +43,7 @@ export function Clip({ seed }: { seed: string }) {
   return (
     <div className="clip-stage">
       <div className="clip paper" key={run} style={{ '--think': `${think}s` } as CSSProperties}>
+        <div className="clip-inner">
         <div className="clip-level">Nível {puzzle.level}</div>
         <h1 className="clip-q">
           {puzzle.kind === 'soma' ? `Quais ${puzzle.pick} cartas somam ${fmt(puzzle.target!)}?` : puzzle.question}
@@ -77,6 +78,7 @@ export function Clip({ seed }: { seed: string }) {
         </div>
 
         <p className={`clip-why ${revealed ? 'show' : ''}`}>{puzzle.explanation}</p>
+        </div>
       </div>
     </div>
   );

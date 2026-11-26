@@ -230,15 +230,14 @@ button.card:active { transform: rotate(var(--tilt)) translateY(2px) scale(0.97);
   container-type: size;
   height: min(100dvh, 177.78vw);
   aspect-ratio: 9 / 16;
-  padding: 9cqh 7cqw 6cqh 13cqw;
-  display: flex;
-  flex-direction: column;
-  background-size: 100% 100%, 4.2cqh 4.2cqh, 4.2cqh 4.2cqh;
+  background-size: 100% 100%, 7.5% 4.2%, 7.5% 4.2%;
   background-image:
-    linear-gradient(90deg, transparent 8cqw, var(--margin) 8cqw, var(--margin) calc(8cqw + 3px), transparent calc(8cqw + 3px)),
+    linear-gradient(90deg, transparent 8%, var(--margin) 8%, var(--margin) calc(8% + 3px), transparent calc(8% + 3px)),
     linear-gradient(var(--grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--grid) 1px, transparent 1px);
 }
+.clip-inner { position: absolute; inset: 0; padding: 9cqh 7cqw 6cqh 13cqw; display: flex; flex-direction: column; }
+.clip { position: relative; }
 .clip .card { animation-delay: calc(0.6s + var(--i) * 160ms); }
 .clip .card.is-question { animation-delay: calc(0.6s + var(--i) * 160ms), 2s; }
 .clip-level { font-size: 3cqh; color: var(--blue); font-weight: 700; animation: fade 0.5s both; }
@@ -334,3 +333,49 @@ button.card:active { transform: rotate(var(--tilt)) translateY(2px) scale(0.97);
 .sheet { max-height: 92dvh; overflow-y: auto; }
 .hint-bar { flex-wrap: wrap; }
 .buy-link { margin-left: auto; font-weight: 700; }
+
+/* ── Páginas legais ── */
+.legal { line-height: 1.5; font-size: 17px; }
+.legal h1 { font-size: 30px; margin: 6px 0 0; }
+.legal h2 { font-size: 21px; margin: 22px 0 6px; color: var(--blue); }
+.legal ul { padding-left: 20px; }
+.legal li { margin: 4px 0; }
+.legal a, .consent a, .foot a { color: var(--blue); }
+.legal-links { margin-top: 28px; text-align: center; }
+a.brand { text-decoration: none; color: inherit; }
+.foot { text-align: center; padding: 10px 0 14px; }
+.consent { margin: 10px 0 0; line-height: 1.4; }
+
+/* ── Ajustes por aparelho ── */
+.brand, .chip { white-space: nowrap; }
+.top { gap: 8px; }
+@media (max-width: 400px) {
+  .brand { font-size: 21px; }
+  .chips { gap: 5px; }
+  .chip, .chip-btn { font-size: 15px; padding: 1px 8px; }
+  .tab { font-size: 15px; padding: 7px 4px; }
+}
+@media (max-width: 330px) {
+  .top { padding-left: 10px; padding-right: 10px; }
+  .brand { font-size: 18px; }
+  .chips { gap: 4px; }
+  .chip, .chip-btn { font-size: 13px; padding: 1px 6px; border-width: 1.5px; }
+  main.paper { padding-left: 38px; padding-right: 10px; }
+  .question { font-size: 21px; }
+}
+/* Telas altas/largas: cartas não empurram o conteúdo pra fora da tela */
+.options-4 .card-lg { max-height: 24dvh; }
+@media (min-width: 700px) {
+  .options-4 .card-lg { aspect-ratio: 4 / 3; }
+}
+.waiting { flex-wrap: wrap; text-align: center; }
+/* Clip: tudo cabe no quadro 9:16 */
+.clip-inner { overflow: hidden; }
+.clip .terms { flex-wrap: nowrap; gap: 1.2cqw; margin-bottom: 4cqh; }
+.clip .card-sm { min-width: 0; flex: 0 1 auto; height: 6.5cqh; font-size: 3cqh; padding: 0 1.6cqw; border-radius: 1.2cqh; }
+.clip .options { gap: 3cqw 4cqw; }
+.clip .options-4 .card-lg { aspect-ratio: 4 / 3; max-height: none; }
+.clip .card-lg { max-height: 15cqh; }
+.clip-q { margin-bottom: 3cqh; }
+.clip-why { font-size: 3cqh; }
+.clip-bar { margin-top: 4cqh; }

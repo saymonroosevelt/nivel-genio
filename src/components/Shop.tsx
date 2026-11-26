@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { legalReady } from '../lib/legal';
 import { applyBalance, fmtDuration, msToMidnight, paidLeft, restoreUid, update, useStore } from '../lib/store';
 
 const PACKS = [
@@ -150,7 +151,19 @@ export function Shop({ onClose, outOfFree, onBought }: Props) {
               ))}
             </div>
             {err && <p className="err">{err}</p>}
-            <p className="tiny muted">Pagamento por Pix via Mercado Pago. As dicas compradas não expiram.</p>
+            <p className="tiny muted">
+              Pagamento por Pix via Mercado Pago. As dicas compradas não expiram.
+              {legalReady && (
+                <>
+                  {' '}
+                  Arrependimento em até 7 dias (
+                  <a href="/termos" target="_blank" rel="noopener">
+                    termos
+                  </a>
+                  ).
+                </>
+              )}
+            </p>
             <button className="link" onClick={() => setShowRestore((v) => !v)}>
               Trocou de celular? Restaurar compras
             </button>
@@ -194,6 +207,19 @@ export function Shop({ onClose, outOfFree, onBought }: Props) {
               autoFocus
             />
             {err && <p className="err">{err}</p>}
+            {legalReady && (
+            <p className="tiny muted consent">
+              Ao gerar o Pix você confirma ser maior de idade (ou ter autorização dos responsáveis) e concorda com os{' '}
+              <a href="/termos" target="_blank" rel="noopener">
+                Termos de Uso
+              </a>{' '}
+              e a{' '}
+              <a href="/privacidade" target="_blank" rel="noopener">
+                Política de Privacidade
+              </a>
+              . Seu e-mail vai só para o Mercado Pago; não o guardamos.
+            </p>
+            )}
             <div className="actions">
               <button type="button" className="btn" onClick={() => setView({ k: 'packs' })}>
                 Voltar
