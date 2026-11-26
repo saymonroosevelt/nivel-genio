@@ -308,6 +308,9 @@ export function Game({ initial }: { initial: Mode }) {
                 <span className="tiny muted">
                   {free > 0 ? `${free} grátis hoje` : paidLeft(s) > 0 ? `${paidLeft(s)} no saldo` : 'grátis voltam à meia-noite'}
                 </span>
+                <button className="link buy-link" onClick={() => setShop(true)}>
+                  + Comprar dicas
+                </button>
               </div>
             )}
             {!done && !runOver && <p className="tiny muted center calm">Sem cronômetro. Pense com calma.</p>}
