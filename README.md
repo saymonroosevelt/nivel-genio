@@ -41,3 +41,11 @@ Variáveis na Vercel (Settings → Environment Variables):
   `KV_REST_API_URL` / `KV_REST_API_TOKEN` (ou `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`)
 
 Depois de mudar variáveis, faça **Redeploy**.
+
+### Diagnóstico e segurança
+
+- Abra `/api/health` para ver se o banco e o Mercado Pago estão OK (não mostra segredos).
+- Erros da loja agora dizem a causa (token errado, sem chave Pix, e-mail igual ao da conta etc.).
+- Limite de tentativas por IP/jogador, bloqueio de outras origens, gasto de dicas atômico,
+  crédito sempre conferido na API do Mercado Pago e cabeçalhos de segurança (CSP, HSTS…).
+- Opcional: `MP_WEBHOOK_SECRET` (Mercado Pago → Webhooks → assinatura secreta) para validar as notificações.

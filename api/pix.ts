@@ -1,16 +1,21 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { K, PACKS, body, fail, isPack, isUid, mpFetch, origin, redis, type MpPayment } from './_lib.js';
+import { K, PACKS, body, clientIp, fail, guardPost, isPack, isUid, mpFetch, origin, rateLimit, redis, type MpPayment } from './_lib.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /** POST { uid, pack, email } → cria um Pix e devolve o QR code. */
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Use POST' });
-  const { uid, pack, email } = body<{ uid?: string; pack?: string; email?: string }>(req);
-  if (!isUid(uid) || !isPack(pack)) return res.status(400).json({ error: 'Pedido inválido' });
-  if (typeof email !== 'string' || !EMAIL_RE.test(email.trim())) return res.status(400).json({ error: 'Digite um e-mail válido' });
-
   try {
+    guardPost(req);
+    const { uid, pack, email } = body<{ uid?: string; pack?: string; email?: string }>(req);
+    if (!isUid(uid) || !isPack(pack)) return res.status(400).json({ error: 'Pedido inválido' });
+    if (typeof email !== 'string' || email.length > 120 || !EMAIL_RE.test(email.trim()))
+      return res.status(400).json({ error: 'Digite um e-mail válido' });
+    // Anti-abuso: no máx. 6 Pix por IP a cada 10 min e 10 por jogador por hora
+    await rateLimit(`pix:ip:${clientIp(req)}`, 6, 600);
+    await rateLimit(`pix:uid:${uid}`, 10, 3600);
+
     const p = PACKS[pack];
     const payment = await mpFetch<MpPayment>('/v1/payments', {
       method: 'POST',
